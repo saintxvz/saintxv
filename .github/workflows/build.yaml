@@ -1,0 +1,193 @@
+name: Build Walletz APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build, test & package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # dipakai hanya untuk publish Release saat tag v*
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # riwayat penuh dibutuhkan untuk mendeteksi ZIP terbaru
+
+      # Kalau settings.gradle(.kts) sudah ada di root repo, step ini tidak melakukan apa-apa.
+      # Kalau tidak ada, workflow mencari ZIP project, mengekstraknya, lalu menyalin isinya ke root.
+      - name: Siapkan source project
+        run: |
+          set -euo pipefail
+
+          if [ -f settings.gradle.kts ] || [ -f settings.gradle ]; then
+            echo "Source project sudah ada di root repo."
+            exit 0
+          fi
+
+          ZIP_FILE=$(git log -1 --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -m1 '\.zip$' || true)
+          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
+            ZIP_FILE=$(ls -t ./*.zip 2>/dev/null | sed -n '1p' || true)
+          fi
+          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::Tidak ada settings.gradle(.kts) maupun file .zip di repo. Upload source project atau ZIP-nya."
+            exit 1
+          fi
+
+          echo "Mengekstrak $ZIP_FILE ..."
+          EXTRACT_DIR="$RUNNER_TEMP/unzipped_project"
+          rm -rf "$EXTRACT_DIR" && mkdir -p "$EXTRACT_DIR"
+          unzip -oq "$ZIP_FILE" -d "$EXTRACT_DIR"
+
+          # Root project = settings.gradle(.kts) dengan path terpendek
+          # (supaya app/build.gradle.kts atau modul lain tidak salah dikira root).
+          SETTINGS_FILE=$(find "$EXTRACT_DIR" -maxdepth 4 \
+            \( -name 'settings.gradle.kts' -o -name 'settings.gradle' \) \
+            -not -path '*/__MACOSX/*' \
+            | awk '{ print length($0) " " $0 }' | sort -n | sed -n '1s/^[0-9]* //p')
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "::error::settings.gradle(.kts) tidak ditemukan di dalam $ZIP_FILE"
+            exit 1
+          fi
+          PROJECT_ROOT=$(dirname "$SETTINGS_FILE")
+          echo "Project root di dalam ZIP: $PROJECT_ROOT"
+
+          # Kosongkan workspace (kecuali .git, .github, dan ZIP), lalu salin isi project.
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 \
+            ! -name '.git' ! -name '.github' ! -name '*.zip' \
+            -exec rm -rf {} +
+          tar -C "$PROJECT_ROOT" --exclude='.github' --exclude='.git' -cf - . \
+            | tar -C "$GITHUB_WORKSPACE" -xf -
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # gradle-wrapper.jar tidak ada di project, jadi Gradle 8.7 (syarat AGP 8.6.1)
+      # dipasang langsung oleh action ini dan dipanggil lewat perintah `gradle`.
+      # cache-provider: basic = cache open-source (@actions/cache), tanpa komponen berlisensi khusus.
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.7'
+          cache-provider: basic
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null || true
+          fi
+
+      # Ambil versionName dari app/build.gradle.kts untuk nama file APK.
+      - name: Baca versi app
+        id: meta
+        run: |
+          VERSION=$(sed -nE 's/.*versionName *= *"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
+          echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
+          echo "Versi app: ${VERSION:-dev}"
+
+      # Opsional: kalau secret keystore di-set, release APK ditandatangani dengan keystore kamu.
+      - name: Siapkan keystore release
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "path=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
+            echo "Keystore release terdeteksi."
+          else
+            echo "::warning::Secret KEYSTORE_BASE64 belum di-set. Release APK ditandatangani debug key sementara yang berubah tiap build, jadi tidak bisa di-update di atas versi sebelumnya (harus uninstall dulu)."
+          fi
+
+      # --continue: kalau release gagal (mis. R8), APK debug tetap selesai dibangun.
+      - name: Build APK (debug + release)
+        id: build
+        env:
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleDebug assembleRelease --continue --stacktrace
+
+      - name: Rename APK
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          mkdir -p dist
+          OUT=app/build/outputs/apk
+          if [ -f "$OUT/debug/app-debug.apk" ]; then
+            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
+          fi
+          if [ -f "$OUT/release/app-release.apk" ]; then
+            cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
+          elif [ -f "$OUT/release/app-release-unsigned.apk" ]; then
+            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VERSION}-release-unsigned.apk"
+          fi
+          ls -la dist
+
+          {
+            echo "### APK hasil build"
+            for f in dist/*.apk; do
+              if [ -e "$f" ]; then
+                echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Walletz-APKs
+          path: dist/*.apk
+          if-no-files-found: warn
+
+      # Test & lint jalan setelah APK diunggah, jadi kegagalannya tidak menahan APK.
+      - name: Unit test (Room + Robolectric)
+        if: ${{ !cancelled() }}
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Android Lint
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: gradle lintDebug
+
+      - name: Upload laporan test & lint
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Walletz-reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+      # Hanya jalan kalau semua step sebelumnya sukses (build + test).
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true
