@@ -12,6 +12,10 @@ on:
         description: 'Ikut build APK debug selain release?'
         type: boolean
         default: false
+      run_tests:
+        description: 'Jalankan unit test sebelum build?'
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -103,18 +107,45 @@ jobs:
           echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
           echo "Versi app: ${VERSION:-dev}"
 
+      # Build release HARUS memakai keystore sungguhan. Tanpa keystore:
+      #  - build tag v* (rilis publik) gagal, supaya APK bertanda tangan debug tidak pernah terbit;
+      #  - build lain (PR, push biasa, fork tanpa akses secret) tetap jalan memakai kunci debug,
+      #    dan APK-nya diberi nama "-release-DEBUGKEY" agar tidak tertukar dengan APK rilis.
       - name: Siapkan keystore release
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ]; then
+            for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+              if [ -z "${!name}" ]; then
+                echo "::error::Secret $name kosong. KEYSTORE_BASE64 sudah ada, tetapi tiga secret lainnya juga wajib diisi."
+                exit 1
+              fi
+            done
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            if [ ! -s "$RUNNER_TEMP/release.keystore" ]; then
+              echo "::error::KEYSTORE_BASE64 tidak bisa didecode (hasilnya kosong). Salin ulang teks base64 secara utuh."
+              exit 1
+            fi
             echo "path=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "Keystore release terdeteksi."
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::Build tag rilis butuh secret KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, dan KEY_PASSWORD."
+            exit 1
           else
-            echo "::warning::Secret KEYSTORE_BASE64 belum di-set. Release APK ditandatangani debug key sementara."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret keystore tidak tersedia. APK release ditandatangani kunci debug dan hanya untuk uji, jangan dibagikan."
           fi
+
+      - name: Jalankan unit test
+        if: ${{ inputs.run_tests }}
+        run: gradle testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
 
       # Gunakan --no-daemon & batas heap aman (3GB Gradle + 1.5GB Kotlin) agar tidak mentok limit 7GB RAM runner CI.
       # Default hanya build assembleRelease agar jauh lebih cepat (assembleDebug opsional via workflow_dispatch).
@@ -132,12 +163,31 @@ jobs:
           if [ "${{ inputs.build_debug }}" = "true" ]; then
             TASKS="assembleDebug assembleRelease"
           fi
-          gradle $TASKS --no-daemon --max-workers=2 --stacktrace
+          # build.gradle.kts menolak release tanpa keystore kecuali diminta eksplisit lewat flag ini.
+          SIGNING_FLAG=""
+          if [ "${{ steps.keystore.outputs.signed }}" != "true" ]; then
+            SIGNING_FLAG="-PallowDebugSigning"
+          fi
+          gradle $TASKS $SIGNING_FLAG --no-daemon --max-workers=2 --stacktrace
+
+      - name: Verifikasi tanda tangan release
+        if: ${{ steps.keystore.outputs.signed == 'true' }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::$APK tidak ditemukan. APK release tidak ditandatangani (kemungkinan keystore tidak terbaca)."
+            ls -la app/build/outputs/apk/release || true
+            exit 1
+          fi
+          APKSIGNER=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$APK"
 
       - name: Rename APK
         if: ${{ !cancelled() }}
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+          SIGNED: ${{ steps.keystore.outputs.signed }}
         run: |
           mkdir -p dist
           OUT=app/build/outputs/apk
@@ -145,7 +195,12 @@ jobs:
             cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
           fi
           if [ -f "$OUT/release/app-release.apk" ]; then
-            cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
+            if [ "$SIGNED" = "true" ]; then
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
+            else
+              # Ditandatangani kunci debug: beri nama yang jelas supaya tidak dirilis tanpa sengaja.
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
+            fi
           elif [ -f "$OUT/release/app-release-unsigned.apk" ]; then
             cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VERSION}-release-unsigned.apk"
           fi
