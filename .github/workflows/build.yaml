@@ -93,12 +93,18 @@ jobs:
           gradle-version: '9.6.0'
           cache-provider: basic
 
-      - name: Accept Android SDK licenses & install SDK 37
+      - name: Accept Android SDK licenses & install SDK 37.0
         run: |
-          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null || true
-            "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
+            if ! "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0"; then
+              "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;36.0.0"
+            fi
+          fi
+          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
           fi
 
       - name: Baca versi app
