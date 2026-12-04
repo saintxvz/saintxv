@@ -26,38 +26,55 @@ defaults:
     shell: bash
 
 jobs:
+  # ---------------------------------------------------------------
+  # Job 1: cari semua ZIP di root repo -> jadi matrix build
+  # ---------------------------------------------------------------
+  list-zips:
+    name: Cari ZIP
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Daftar ZIP
+        id: set
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=( *.zip )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::Tidak ada file .zip di root repo."
+            exit 1
+          fi
+          MATRIX=$(printf '%s\n' "${files[@]}" | jq -R . | jq -s -c .)
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "ZIP ditemukan: $MATRIX"
+
+  # ---------------------------------------------------------------
+  # Job 2: build tiap ZIP secara paralel (1 ZIP = 1 varian app)
+  # ---------------------------------------------------------------
   build:
-    name: Build & package APK
+    name: Build ${{ matrix.zip }}
+    needs: list-zips
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    permissions:
-      contents: write # dipakai untuk auto-publish Release saat push tag v*
+    strategy:
+      fail-fast: false
+      matrix:
+        zip: ${{ fromJson(needs.list-zips.outputs.matrix) }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0 # riwayat penuh dibutuhkan untuk mendeteksi ZIP terbaru
 
-      # Kalau settings.gradle(.kts) sudah ada di root repo, step ini dilewati.
-      # Kalau tidak ada, workflow mengekstrak ZIP project terbaru lalu menyalin isinya ke root.
+      # Ekstrak ZIP milik matrix job ini, lalu salin isinya ke root workspace.
       - name: Siapkan source project
+        env:
+          ZIP_FILE: ${{ matrix.zip }}
         run: |
           set -euo pipefail
-
-          if [ -f settings.gradle.kts ] || [ -f settings.gradle ]; then
-            echo "Source project sudah ada di root repo."
-            exit 0
-          fi
-
-          ZIP_FILE=$(git log -1 --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -m1 '\.zip$' || true)
-          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
-            ZIP_FILE=$(ls -t ./*.zip 2>/dev/null | sed -n '1p' || true)
-          fi
-          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
-            echo "::error::Tidak ada settings.gradle(.kts) maupun file .zip di repo. Upload source project atau ZIP-nya."
-            exit 1
-          fi
 
           echo "Mengekstrak $ZIP_FILE ..."
           EXTRACT_DIR="$RUNNER_TEMP/unzipped_project"
@@ -107,12 +124,16 @@ jobs:
             ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
           fi
 
-      - name: Baca versi app
+      - name: Baca versi app & nama varian
         id: meta
+        env:
+          ZIP_FILE: ${{ matrix.zip }}
         run: |
           VERSION=$(sed -nE 's/.*versionName *= *"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
+          VARIANT=$(basename "$ZIP_FILE" .zip | tr -c 'A-Za-z0-9._\n-' '-')
           echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
-          echo "Versi app: ${VERSION:-dev}"
+          echo "variant=${VARIANT}" >> "$GITHUB_OUTPUT"
+          echo "Versi app: ${VERSION:-dev} | Varian: ${VARIANT}"
 
       # Build release HARUS memakai keystore sungguhan. Tanpa keystore:
       #  - build tag v* (rilis publik) gagal, supaya APK bertanda tangan debug tidak pernah terbit;
@@ -194,27 +215,28 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+          VARIANT: ${{ steps.meta.outputs.variant }}
           SIGNED: ${{ steps.keystore.outputs.signed }}
         run: |
           mkdir -p dist
           OUT=app/build/outputs/apk
           if [ -f "$OUT/debug/app-debug.apk" ]; then
-            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
+            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VARIANT}-${VERSION}-debug.apk"
           fi
           if [ -f "$OUT/release/app-release.apk" ]; then
             if [ "$SIGNED" = "true" ]; then
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VARIANT}-${VERSION}-release.apk"
             else
               # Ditandatangani kunci debug: beri nama yang jelas supaya tidak dirilis tanpa sengaja.
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VARIANT}-${VERSION}-release-DEBUGKEY.apk"
             fi
           elif [ -f "$OUT/release/app-release-unsigned.apk" ]; then
-            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VERSION}-release-unsigned.apk"
+            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VARIANT}-${VERSION}-release-unsigned.apk"
           fi
           ls -la dist
 
           {
-            echo "### APK hasil build"
+            echo "### APK hasil build (${VARIANT})"
             for f in dist/*.apk; do
               if [ -e "$f" ]; then
                 echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
@@ -226,18 +248,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: Walletz-APKs
+          name: Walletz-APKs-${{ steps.meta.outputs.variant }}
           path: dist/*.apk
           if-no-files-found: warn
-
-      # Otomatis buat GitHub Release + lampirkan APK jika workflow dipicu oleh push tag v*
-      - name: Publish GitHub Release (Tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG_NAME="${GITHUB_REF_NAME}"
-          gh release create "$TAG_NAME" dist/*.apk \
-            --title "Walletz $TAG_NAME" \
-            --notes "Release build $TAG_NAME" \
-            --latest
