@@ -18,7 +18,6 @@ on:
         default: false
 
 env:
-  # Satu sumber versi Gradle untuk CI. Samakan dengan gradle/wrapper/gradle-wrapper.properties.
   GRADLE_VERSION: '9.6.0'
 
 concurrency:
@@ -30,20 +29,16 @@ defaults:
     shell: bash
 
 jobs:
-  # ---------------------------------------------------------------
-  # Job 1: cari semua ZIP di root repo -> jadi matrix build
-  # ---------------------------------------------------------------
-  list-zips:
-    name: Cari ZIP
+  build:
+    name: Build Walletz APK
     runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set.outputs.matrix }}
+    timeout-minutes: 25
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Daftar ZIP
-        id: set
+      - name: Siapkan source project dari ZIP
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -52,37 +47,9 @@ jobs:
             echo "::error::Tidak ada file .zip di root repo."
             exit 1
           fi
-          MATRIX=$(printf '%s\n' "${files[@]}" | jq -R . | jq -s -c .)
-          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-          echo "ZIP ditemukan: $MATRIX"
-
-  # ---------------------------------------------------------------
-  # Job 2: build tiap ZIP secara paralel (1 ZIP = 1 varian app)
-  # ---------------------------------------------------------------
-  build:
-    name: Build ${{ matrix.zip }}
-    needs: list-zips
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        zip: ${{ fromJson(needs.list-zips.outputs.matrix) }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      # Ekstrak ZIP milik matrix job ini, lalu salin isinya ke root workspace.
-      # PERHATIAN: semua isi workspace selain .git, .github, dan *.zip dihapus dan diganti isi ZIP.
-      # Perubahan source yang tidak masuk ke ZIP tidak ikut ter-build.
-      - name: Siapkan source project
-        env:
-          ZIP_FILE: ${{ matrix.zip }}
-        run: |
-          set -euo pipefail
-
+          ZIP_FILE="${files[0]}"
           echo "Mengekstrak $ZIP_FILE ..."
+
           EXTRACT_DIR="$RUNNER_TEMP/unzipped_project"
           rm -rf "$EXTRACT_DIR" && mkdir -p "$EXTRACT_DIR"
           unzip -oq "$ZIP_FILE" -d "$EXTRACT_DIR"
@@ -116,8 +83,6 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-provider: basic
 
-      # gradle-wrapper.jar tidak ada di project, jadi CI memakai Gradle di atas, sedangkan Android Studio
-      # memakai versi dari gradle-wrapper.properties. Peringatkan kalau keduanya berbeda.
       - name: Cek versi Gradle (wrapper vs CI)
         run: |
           PROPS="gradle/wrapper/gradle-wrapper.properties"
@@ -128,7 +93,18 @@ jobs:
             fi
           fi
 
+      - name: Cache Android SDK 37 & Build Tools 36.0.0
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-37*
+            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+            ${{ env.ANDROID_HOME }}/licenses
+          key: android-sdk-${{ runner.os }}-37.0-37.1-bt36.0.0
+
       - name: Accept Android SDK licenses & install SDK 37.0 + 37.1
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -137,8 +113,6 @@ jobs:
             if ! "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0"; then
               "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;36.0.0"
             fi
-            # compileSdk 37.1 (dibutuhkan Compose 1.13 / BOM 2026.11.01). Dicoba terpisah supaya build
-            # yang masih memakai compileSdk 37 tidak gagal di sini kalau paket belum tersedia.
             if ! "$SDKMANAGER" --install "platforms;android-37.1"; then
               if ! "$SDKMANAGER" --channel=3 --install "platforms;android-37.1"; then
                 echo "::warning::Paket platforms;android-37.1 tidak bisa dipasang. Cek nama paket dengan: sdkmanager --list | grep android-37"
@@ -149,21 +123,13 @@ jobs:
             ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
           fi
 
-      - name: Baca versi app & nama varian
+      - name: Baca versi app
         id: meta
-        env:
-          ZIP_FILE: ${{ matrix.zip }}
         run: |
           VERSION=$(sed -nE 's/.*versionName *= *"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
-          VARIANT=$(basename "$ZIP_FILE" .zip | tr -c 'A-Za-z0-9._\n-' '-')
           echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
-          echo "variant=${VARIANT}" >> "$GITHUB_OUTPUT"
-          echo "Versi app: ${VERSION:-dev} | Varian: ${VARIANT}"
+          echo "Versi app: ${VERSION:-dev}"
 
-      # Build release HARUS memakai keystore sungguhan. Tanpa keystore:
-      #  - build tag v* (rilis publik) gagal, supaya APK bertanda tangan debug tidak pernah terbit;
-      #  - build lain (PR, push biasa, fork tanpa akses secret) tetap jalan memakai kunci debug,
-      #    dan APK-nya diberi nama "-release-DEBUGKEY" agar tidak tertukar dengan APK rilis.
       - name: Siapkan keystore release
         id: keystore
         env:
@@ -200,8 +166,6 @@ jobs:
         if: ${{ inputs.run_tests }}
         run: gradle testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
 
-      # Gunakan --no-daemon & batas heap aman (3GB Gradle + 1.5GB Kotlin) agar tidak mentok limit 7GB RAM runner CI.
-      # Default hanya build assembleRelease agar jauh lebih cepat (assembleDebug opsional via workflow_dispatch).
       - name: Build APK
         id: build
         env:
@@ -216,7 +180,6 @@ jobs:
           if [ "${{ inputs.build_debug }}" = "true" ]; then
             TASKS="assembleDebug assembleRelease"
           fi
-          # build.gradle.kts menolak release tanpa keystore kecuali diminta eksplisit lewat flag ini.
           SIGNING_FLAG=""
           if [ "${{ steps.keystore.outputs.signed }}" != "true" ]; then
             SIGNING_FLAG="-PallowDebugSigning"
@@ -240,28 +203,26 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           VERSION: ${{ steps.meta.outputs.version }}
-          VARIANT: ${{ steps.meta.outputs.variant }}
           SIGNED: ${{ steps.keystore.outputs.signed }}
         run: |
           mkdir -p dist
           OUT=app/build/outputs/apk
           if [ -f "$OUT/debug/app-debug.apk" ]; then
-            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VARIANT}-${VERSION}-debug.apk"
+            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
           fi
           if [ -f "$OUT/release/app-release.apk" ]; then
             if [ "$SIGNED" = "true" ]; then
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VARIANT}-${VERSION}-release.apk"
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
             else
-              # Ditandatangani kunci debug: beri nama yang jelas supaya tidak dirilis tanpa sengaja.
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VARIANT}-${VERSION}-release-DEBUGKEY.apk"
+              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
             fi
           elif [ -f "$OUT/release/app-release-unsigned.apk" ]; then
-            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VARIANT}-${VERSION}-release-unsigned.apk"
+            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VERSION}-release-unsigned.apk"
           fi
           ls -la dist
 
           {
-            echo "### APK hasil build (${VARIANT})"
+            echo "### APK hasil build"
             for f in dist/*.apk; do
               if [ -e "$f" ]; then
                 echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
@@ -273,6 +234,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: Walletz-APKs-${{ steps.meta.outputs.variant }}
+          name: Walletz-APKs-${{ steps.meta.outputs.version }}
           path: dist/*.apk
           if-no-files-found: warn
