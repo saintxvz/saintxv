@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Walletz</string>
+    <string name="header_title">Walletz</string>
+    <string name="label_current_balance">Current Balance</string>
+    <string name="home_recent_transactions">Recent Transactions</string>
+    <string name="home_spending_flow">Spending Flow</string>
+    <string name="label_net_cashflow">Net Cashflow</string>
+    <string name="home_last_7_days">Last 7 Days</string>
+    <string name="home_see_all">See all</string>
+    <string name="label_income">Income</string>
+    <string name="label_expense">Expense</string>
+    <string name="label_transfer">Transfer</string>
+    <string name="tab_transactions">Transactions</string>
+    <string name="tab_needs">Needs</string>
+    <string name="btn_add_transaction">+ Add Transaction</string>
+    <string name="btn_add_need">+ Add Need</string>
+    <string name="btn_add_short">+ Add</string>
+    <string name="btn_add_plus">+</string>
+    <string name="empty_transactions_title">No Transactions</string>
+    <string name="empty_transactions">No entries match this filter yet.</string>
+    <string name="empty_needs_title">No Needs Yet</string>
+    <string name="empty_needs">Items you plan to buy will appear here.</string>
+    <string name="group_today">Today</string>
+    <string name="group_yesterday">Yesterday</string>
+    <string name="empty_category_stats">No expenses recorded in this period.</string>
+
+    <string name="chip_all">All</string>
+    <string name="chip_income">Income</string>
+    <string name="chip_expense">Expense</string>
+
+    <string name="label_wallet_source">Pocket Source</string>
+    <string name="label_wallet_from">From Pocket (Source)</string>
+    <string name="label_wallet_to">To Pocket (Destination)</string>
+
+    <string name="cd_calendar">Calendar Date Filter</string>
+    <string name="cd_category_stats">Expense Statistics by Category</string>
+    <string name="cd_manage_pockets">Manage Pockets</string>
+    <string name="cd_more_menu">Backup and Reset Menu</string>
+    <string name="cd_income_icon">Income Icon</string>
+    <string name="cd_expense_icon">Expense Icon</string>
+    <string name="cd_tx_transfer">Pocket-to-Pocket Transfer</string>
+    <string name="cd_delete_item">Delete Item</string>
+    <string name="cd_toggle_need">Mark Need as Fulfilled</string>
+    <string name="cd_donut_chart">Expense Breakdown Donut Chart</string>
+    <string name="cd_toggle_privacy">Hide or Show Balance</string>
+    <string name="masked_balance">Rp ••••••</string>
+
+    <string name="scope_cumulative">All time</string>
+    <string name="scope_month_fmt">%1$s</string>
+    <string name="scope_date_fmt">Date: %1$s</string>
+    <string name="needs_unfulfilled_label">Still to Pay</string>
+    <string name="needs_completed_section">Completed</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_discard">Discard</string>
+    <string name="btn_keep_editing">Keep Editing</string>
+    <string name="confirm_discard_title">Discard Changes?</string>
+    <string name="confirm_discard_msg">Unsaved changes will be lost.</string>
+    <string name="btn_undo">Undo</string>
+
+    <string name="dialog_tx_new">New Transaction</string>
+    <string name="dialog_tx_edit">Edit Transaction</string>
+    <string name="hint_tx_title">Title (Optional, e.g., Lunch)</string>
+    <string name="hint_transfer_title">Transfer title (optional)</string>
+    <string name="label_currency_prefix">Rp</string>
+    <string name="hint_hero_amount">0</string>
+    <string name="label_category">Category</string>
+    <string name="label_date_sync">Date</string>
+    <string name="hint_note_optional">Optional note</string>
+    <string name="btn_add_note">Add Note</string>
+
+    <string name="dialog_need_new">Add Need</string>
+    <string name="dialog_need_edit">Edit Need</string>
+    <string name="hint_need_name">Need name (e.g., Mobile Data)</string>
+    <string name="hint_need_cost">Estimated cost</string>
+
+    <string name="dialog_adjust_title">Adjust Balance</string>
+    <string name="adjust_hint_fmt">Recorded total (%1$s): %2$s</string>
+    <string name="adjust_pocket_recorded_fmt">Recorded: %1$s</string>
+    <string name="hint_actual_balance">Actual balance</string>
+    <string name="hint_adjust_note">Adjustment note (optional)</string>
+
+    <string name="dialog_stats_title">Expense Summary</string>
+    <string name="stats_total_fmt">Total Expenses (%1$s): %2$s</string>
+    <string name="stats_donut_categories_fmt">%1$d categories</string>
+    <string name="donut_categories_label">categories</string>
+
+    <string name="menu_manage_pockets">Manage Pockets</string>
+    <string name="menu_adjust_balance">Adjust Balance</string>
+    <string name="menu_import_csv">Import CSV</string>
+    <string name="menu_about">About</string>
+    <string name="about_title">Walletz</string>
+    <string name="about_subtitle">Offline personal finance ledger</string>
+    <string name="about_version_fmt">v%1$s</string>
+    <string name="about_section_privacy">Privacy &amp; Local Storage</string>
+    <string name="about_privacy_offline_title">100% Offline Architecture</string>
+    <string name="about_privacy_offline_desc">Zero network permissions. All ledger entries stay strictly inside local device storage unless exported manually as CSV.</string>
+    <string name="about_privacy_preview_title">Task Switcher Protection</string>
+    <string name="about_privacy_preview_desc">Blacks out sensitive balances in Recent Apps previews while preserving normal screenshot functionality.</string>
+    <string name="about_label_developer">Developer</string>
+    <string name="about_value_developer">saintxvz</string>
+    <string name="about_label_license">License</string>
+    <string name="about_value_license">Proprietary · EULA</string>
+    <string name="about_label_releases">Releases</string>
+    <string name="about_value_releases">github.com/saintxvz</string>
+    <string name="about_releases_url">https://github.com/saintxvz/Walletz/releases</string>
+    <string name="about_eula_title">End User License Agreement</string>
+    <string name="about_eula_body">Walletz is licensed for personal, non-commercial use on devices you own or control. Reverse engineering, decompiling, modifying, or redistributing the APK without explicit written permission from the copyright holder is prohibited.\n\nThis software is provided &quot;as is&quot; without warranties of any kind. You are responsible for maintaining regular CSV backups of your local records.</string>
+    <string name="about_footer_copyright">© 2026 saintxvz · All Rights Reserved</string>
+    <string name="menu_reset_month">Reset Month</string>
+
+    <!-- Manage Pockets -->
+    <string name="dialog_manage_pockets_title">Manage Pockets</string>
+    <string name="manage_pockets_subtitle">Add, rename, pick an icon &amp; color, or reorder your pockets.</string>
+    <string name="btn_add_pocket">+ New Pocket</string>
+    <string name="dialog_pocket_new">New Pocket</string>
+    <string name="dialog_pocket_edit">Edit Pocket</string>
+    <string name="hint_pocket_name">Pocket name (e.g., GoPay, BCA, Savings)</string>
+    <string name="label_pocket_presets">Quick Templates</string>
+    <string name="label_pocket_icon">Pocket Icon</string>
+    <string name="label_pocket_color">Accent Color</string>
+    <string name="cd_move_up">Move Up</string>
+    <string name="cd_move_down">Move Down</string>
+    <string name="cd_edit_pocket">Edit Pocket</string>
+    <string name="cd_pocket_locked">Locked pocket</string>
+    <string name="msg_pocket_cash_locked">Cash pocket is locked and cannot be renamed or deleted</string>
+    <string name="manage_pockets_cash_locked_note">Cash is locked: it cannot be renamed or deleted.</string>
+    <string name="cd_delete_pocket">Delete Pocket</string>
+    <string name="confirm_delete_pocket_title">Delete Pocket?</string>
+    <string name="confirm_delete_pocket_msg_fmt">Delete pocket \"%1$s\"? All transactions in this pocket will be moved to \"%2$s\".</string>
+    <string name="confirm_delete_pocket_empty_msg_fmt">Delete pocket \"%1$s\"?</string>
+    <string name="msg_pocket_added">Pocket added</string>
+    <string name="msg_pocket_updated">Pocket updated</string>
+    <string name="msg_pocket_deleted">Pocket deleted</string>
+    <string name="err_pocket_duplicate">Pocket name already exists</string>
+    <string name="err_pocket_last_guard">At least 1 active pocket is required</string>
+
+    <string name="err_name_required">Name is required</string>
+    <string name="err_amount_positive">Amount must be greater than 0</string>
+    <string name="err_amount_overflow">Amount is too large</string>
+    <string name="err_amount_invalid">Invalid amount format</string>
+    <string name="err_actual_required">Enter the actual balance amount</string>
+    <string name="err_transfer_same_wallet">Source and destination pockets must be different</string>
+    <string name="err_io_read">Failed to read the selected file</string>
+    <string name="err_io_write">Failed to save file to destination</string>
+    <string name="btn_reset">Reset</string>
+    <string name="err_csv_too_large">File is too large to import (max 10 MB)</string>
+
+    <string name="msg_tx_saved">Transaction saved</string>
+    <string name="msg_tx_saved_filters_adjusted">Transaction saved. Filters adjusted so it shows in the list</string>
+    <string name="msg_tx_deleted">Transaction deleted</string>
+    <string name="msg_need_deleted">Need deleted</string>
+    <string name="msg_need_converted">Logged as an expense in %1$s</string>
+    <string name="msg_need_unlinked">Need reopened &amp; linked expense deleted</string>
+    <string name="msg_balance_adjusted">Balance adjusted</string>
+    <string name="msg_balance_unchanged">Balance already matches the target amount</string>
+    <string name="msg_csv_exported">CSV exported</string>
+    <string name="msg_csv_imported_fmt">Restored %1$d transactions &amp; %2$d needs</string>
+    <string name="msg_csv_imported_skipped_fmt">Restored %1$d transactions &amp; %2$d needs (%3$d invalid rows skipped)</string>
+    <string name="msg_csv_empty_or_invalid">CSV file is empty or contains no valid Walletz data. Existing data was not changed.</string>
+    <string name="msg_month_reset_fmt">Deleted %1$d transactions from %2$s (internal backup saved)</string>
+
+    <string name="default_adjust_title">Balance Adjustment</string>
+    <string name="default_adjust_note">Manual balance adjustment</string>
+    <string name="default_need_note">From needs list</string>
+    <string name="default_recurring_note">Automatic recurring transaction</string>
+    <string name="default_transfer_title_fmt">Transfer %1$s → %2$s</string>
+
+    <string name="confirm_import_csv_title">Confirm CSV Import</string>
+    <string name="confirm_import_csv_msg_fmt">Found %1$d transactions and %2$d needs. Current data will be backed up automatically and replaced. Continue?</string>
+    <string name="confirm_import_csv_skipped_msg_fmt">Found %1$d transactions and %2$d needs (%3$d invalid rows skipped). Current data will be backed up automatically and replaced. Continue?</string>
+
+    <string name="confirm_delete_tx_title">Delete Transaction?</string>
+    <string name="confirm_delete_tx_msg_fmt">Delete transaction \"%1$s\" (%2$s)?</string>
+    <string name="confirm_delete_transfer_msg_fmt">Delete transfer \"%1$s\" (%2$s)? The paired transaction in the destination pocket will also be deleted.</string>
+    <string name="confirm_delete_need_title">Delete Need?</string>
+    <string name="confirm_delete_need_msg_fmt">Delete need \"%1$s\" (%2$s)?</string>
+    <string name="btn_delete_confirm">Delete</string>
+    <string name="confirm_reset_month_title">Reset This Month?</string>
+    <string name="confirm_reset_month_msg_fmt">Delete all transactions in %1$s? An automatic internal backup will be saved.
+
+Type RESET below to confirm:</string>
+    <string name="confirm_reset_month_count_fmt">%1$d transactions will be deleted.</string>
+    <string name="hint_type_reset">Type RESET</string>
+    <string name="btn_reset_month">Reset Month</string>
+    <string name="btn_understood">Got it</string>
+    <string name="dialog_insufficient_balance_title">Insufficient Balance</string>
+    <string name="dialog_insufficient_expense_msg_fmt">Available pocket balance (%1$s) is less than the \"%2$s\" expense amount of %3$s.</string>
+    <string name="dialog_insufficient_change_msg_fmt">Changing \"%2$s\" would make a pocket balance negative (available %1$s, short by %3$s).</string>
+    <string name="dialog_insufficient_need_msg_fmt">Available pocket balance (%1$s) is less than the \"%2$s\" need estimate of %3$s.</string>
+    <string name="cd_filter_transactions">Filter transactions</string>
+    <string name="cd_flow_prev_day">Previous day</string>
+    <string name="cd_flow_next_day">Next day</string>
+    <string name="dialog_filter_title">Filter Transactions</string>
+    <string name="preset_amount_10k">+10k</string>
+    <string name="preset_amount_20k">+20k</string>
+    <string name="preset_amount_50k">+50k</string>
+    <string name="preset_amount_100k">+100k</string>
+    <string name="menu_language_current_en" translatable="false">Language · English</string>
+    <string name="menu_language_current_id" translatable="false">Bahasa · Indonesia</string>
+    <string name="menu_export_report">Export Report</string>
+    <string name="dialog_export_title">Export Report</string>
+    <string name="dialog_export_subtitle">Choose the format you want to save.</string>
+    <string name="export_csv_title">CSV Backup (All Data)</string>
+    <string name="export_csv_desc">Back up all transactions, needs, and pockets across all months.</string>
+    <string name="export_docx_title_fmt">DOCX Report (%1$s)</string>
+    <string name="export_docx_desc_ready_fmt">Word document with formatted tables of income, expenses, remaining balance, and needs for the active month (%1$d items).</string>
+    <string name="export_docx_desc_locked_fmt">Requires at least 5 combined items (income, expense, needs) in the active month. Currently %1$d/5 items.</string>
+    <string name="msg_docx_exported">DOCX report exported</string>
+    <string name="err_docx_min_items">At least 5 items (income, expense, needs) in the active month are required for DOCX export</string>
+    <string name="menu_animation_settings">Animation Settings</string>
+    <string name="motion_title">Animation</string>
+    <string name="motion_subtitle">Adjust how motion feels across the app.</string>
+    <string name="motion_speed">Speed</string>
+    <string name="motion_bounce">Bounce</string>
+    <string name="motion_stiffness">Stiffness</string>
+    <string name="motion_reset">Reset to default</string>
+    <string name="motion_preview_hint">Tap to preview</string>
+    <string name="motion_system_note">If animations are turned off in system settings, that still takes priority.</string>
+    <string name="busy_exporting">Exporting…</string>
+    <string name="busy_importing">Importing…</string>
+    <string name="cd_busy_progress">In progress</string>
+    <string name="cd_tx_edit_action">Edit transaction</string>
+    <string name="cd_tx_summary_fmt">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="ratio_used_fmt">%1$d%% of income used</string>
+    <string name="ratio_over_income">Expenses exceed income</string>
+    <string name="chip_more">More</string>
+    <string name="dialog_all_categories">Choose Category</string>
+    <string name="period_all_time">All time</string>
+    <string name="period_this_month">This month</string>
+    <string name="period_pick_date">Pick date…</string>
+    <string name="btn_clear_filters">Clear Filters</string>
+    <string name="needs_remaining_fmt">Remaining after needs: %1$s</string>
+    <string name="label_need_quantity">Quantity</string>
+    <string name="btn_summary_link">Summary ›</string>
+    <string name="btn_done">Done</string>
+    <string name="cat_suggestion_fmt">Suggested: %1$s</string>
+    <string name="menu_language_label">Language</string>
+    <string name="label_balance_all_time">All-time</string>
+    <string name="label_period_cashflow">Period</string>
+    <string name="cd_period_scope">Change period</string>
+    <string name="label_need_per_item">Amount per item</string>
+    <string name="need_quantity_preview_fmt">%1$d × %2$s = %3$s</string>
+    <string name="tab_home">Home</string>
+    <string name="label_spending_summary">Spending Summary</string>
+    <string name="empty_spending_summary">No expenses recorded in this period</string>
+    <string name="label_see_details">Details</string>
+    <string name="home_no_expenses">No expenses</string>
+    <string name="menu_filter">Filter</string>
+    <string name="menu_stats">Category Stats</string>
+    <string name="menu_settings">Settings</string>
+    <string name="settings_data_section">Backup &amp; Export</string>
+    <string name="action_edit">Edit</string>
+    <string name="home_summary">Summary</string>
+    <string name="cd_stats">Category Stats</string>
+    <string name="cd_settings">Settings</string>
+    <string name="search_transactions_placeholder">Search</string>
+    <string name="tx_group_this_week">This Week</string>
+    <string name="tx_group_last_month">Last Month</string>
+    <string name="tx_group_earlier">Earlier</string>
+    <string name="btn_clear">Clear</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_copy_amount">Copy Amount</string>
+    <string name="msg_amount_copied">Amount copied</string>
+    <string name="biometric_unlock_title">Reveal Balance</string>
+    <string name="biometric_unlock_subtitle">Authenticate to show your balance</string>
+    <string name="shortcut_add_expense">Add Expense</string>
+    <string name="shortcut_add_income">Add Income</string>
+    <string name="shortcut_add_need">Add Need</string>
+    <string name="widget_balance_desc">Quick view of your Walletz balance with 1-tap add</string>
+
+    <!-- One-Tap Rebalance (#A) -->
+    <string name="btn_rebalance_continue_fmt">Top up %1$s from %2$s &amp; Continue</string>
+    <string name="default_rebalance_title_fmt">Auto top-up %1$s → %2$s</string>
+
+    <!-- Cooling-Off Timer Anti-Impulsif (#B) -->
+    <string name="label_cooling_off">Anti-Impulse Cooling-Off</string>
+    <string name="cooling_off_off">Off</string>
+    <string name="cooling_off_48h">48h</string>
+    <string name="cooling_off_7d">7d</string>
+    <string name="msg_need_cooling_off_locked_fmt">Locked for cooling-off (%1$s). Edit item to unlock early.</string>
+    <string name="action_unlock_cooling_off">Unlock early</string>
+
+    <!-- Monthly Editorial Recap PNG (#C) -->
+    <string name="btn_save_monthly_recap">Save Monthly Recap PNG</string>
+    <string name="msg_recap_saved_fmt">Monthly recap saved to Pictures/Walletz (%1$s)</string>
+    <string name="msg_recap_failed">Couldn\'t save monthly recap image</string>
+
+    <!-- Auto-Draft Notifications (#D) -->
+    <string name="menu_auto_draft_notif">Auto-Draft Notifications</string>
+    <string name="auto_draft_status_on">Active</string>
+    <string name="auto_draft_status_off">Off</string>
+    <string name="auto_draft_banner_title">Auto-Draft Detected</string>
+    <string name="auto_draft_banner_count_fmt">%1$d pending drafts</string>
+    <string name="btn_draft_save">Save</string>
+    <string name="btn_draft_edit">Edit</string>
+    <string name="btn_draft_dismiss">Dismiss</string>
+
+    <!-- Auto-Learning Merchant Memory (#E) -->
+    <string name="label_learned_suggestion_fmt">Learned: %1$s</string>
+
+    <!-- Natural Quick Input & Time-Travel Scrubber -->
+    <string name="hint_quick_input">Quick: Coffee 28k shopeepay…</string>
+    <string name="btn_quick_apply">Apply</string>
+    <string name="label_balance_at_day_fmt">Balance · %1$s</string>
+
+    <!-- iOS 26 Ultra-Craft Suite -->
+    <string name="spotlight_title">Spotlight</string>
+    <string name="hint_spotlight">Type \"Coffee 28k ovo\" or search…</string>
+    <string name="badge_zero_spend_fmt">%1$d zero-spend days</string>
+    <string name="done_transfer_label">Transfer Complete</string>
+    <string name="action_repeat_quick">Repeat</string>
+    <string name="action_copy_balance">Copy Balance</string>
+    <string name="action_show_balance">Show Balance</string>
+    <string name="action_hide_balance">Hide Balance</string>
+    <string name="action_quick_transfer">Quick Transfer</string>
+    <string name="action_quick_income">Quick Income</string>
+    <string name="btn_today">Today</string>
+    <string name="btn_view_category_tx">View Category Transactions</string>
+    <string name="menu_ui_tock_sound">Subtle UI Clicks</string>
+    <string name="menu_app_icon">App Icon</string>
+    <string name="icon_classic">Light</string>
+    <string name="icon_obsidian">Obsidian</string>
+    <string name="icon_titanium">Titanium</string>
+    <string name="icon_blue">Blue</string>
+    <string name="dialog_shake_undo_title">Undo Delete?</string>
+    <string name="dialog_shake_undo_msg">Restore the transaction you just deleted?</string>
+    <string name="msg_icon_updated">App icon updated</string>
+    <string name="range_7d">7D</string>
+    <string name="range_14d">14D</string>
+    <string name="range_30d">30D</string>
+
+    <!-- Native Dark Mode Toggle -->
+    <string name="cd_toggle_theme">Toggle appearance</string>
+    <string name="msg_theme_system">Appearance set to System Auto</string>
+
+    <!-- Onboarding & Month Stepper -->
+    <string name="onboarding_step1_title">Starting Cash Balance</string>
+    <string name="onboarding_step1_desc">Enter your current Cash balance so your overview starts accurate. You can always skip and add it later.</string>
+    <string name="onboarding_step2_title">Auto-Draft Notifications</string>
+    <string name="onboarding_step2_desc">Optionally let Walletz read local ShopeePay, OVO, GoPay, DANA &amp; bank alerts into 1-tap drafts. 100% offline.</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_enable_notif">Enable Notification Access</string>
+    <string name="onboarding_finish">Start Using Walletz</string>
+    <string name="onboarding_opening_balance_title">Opening Balance</string>
+    <string name="cd_prev_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="menu_motion_lab">Feel &amp; Motion</string>
+    <string name="motion_lab_title">Feel &amp; Motion</string>
+    <string name="motion_lab_subtitle">Customize motion, glass, haptics, and sound</string>
+    <string name="motion_lab_preview_title">Live Playground</string>
+    <string name="motion_lab_preview_hint">Tap, hold, or tilt</string>
+    <string name="motion_lab_presets_title">Quick Feel</string>
+    <string name="motion_preset_liquid">iOS Liquid</string>
+    <string name="motion_preset_snappy">Snappy</string>
+    <string name="motion_preset_playful">Playful</string>
+    <string name="motion_preset_calm">Calm</string>
+    <string name="motion_preset_custom">Custom</string>
+    <string name="motion_speed_title">Motion Speed</string>
+    <string name="motion_speed_desc">How quickly sheets, cards, and transitions glide across the screen.</string>
+    <string name="motion_bounce_title">Bounciness</string>
+    <string name="motion_bounce_desc">The springy rebound when buttons are released or pills settle.</string>
+    <string name="motion_response_title">Snappiness</string>
+    <string name="motion_response_desc">How tightly springs react the instant your finger touches.</string>
+    <string name="motion_swell_title">Glass Lens Swell</string>
+    <string name="motion_swell_desc">How far the Tab Bar glass bubble expands beyond its capsule when held.</string>
+    <string name="motion_tilt_title">3D Card Tilt</string>
+    <string name="motion_tilt_desc">Subtle titanium tilt on the balance card as you move your phone.</string>
+    <string name="motion_sound_title">Tactile Click Sound</string>
+    <string name="motion_sound_desc">Soft acoustic click heard when tapping controls or sliding tabs.</string>
+    <string name="motion_sound_glass">Glass</string>
+    <string name="motion_sound_click">Click</string>
+    <string name="motion_sound_wood">Wood</string>
+    <string name="motion_sound_off">Off</string>
+    <string name="motion_glass_title">Glass Clarity</string>
+    <string name="motion_glass_desc">Adjust Liquid Glass optics from crystal clear to deep frosted matte.</string>
+    <string name="motion_glass_crystal">Crystal</string>
+    <string name="motion_glass_frosted">Frosted</string>
+    <string name="motion_haptic_title">Haptic Weight</string>
+    <string name="motion_haptic_desc">Vibration strength felt across taps, sliders, and confirmations.</string>
+    <string name="motion_haptic_whisper">Whisper</string>
+    <string name="motion_haptic_crisp">Crisp</string>
+    <string name="motion_haptic_heavy">Heavy</string>
+    <string name="motion_haptic_off">Off</string>
+    <string name="motion_gestures_title">Gesture Mapping</string>
+    <string name="motion_shake_title">Shake Phone</string>
+    <string name="motion_shake_desc">Action when shaking your phone (Shake-to-Undo stays automatic after delete).</string>
+    <string name="motion_shake_hide">Hide Balance</string>
+    <string name="motion_shake_expense">Quick Expense</string>
+    <string name="motion_shake_off">Off</string>
+    <string name="motion_balance_tap_title">Tap Balance</string>
+    <string name="motion_balance_tap_desc">What happens when you tap the balance figure on Home.</string>
+    <string name="motion_tap_hide">Hide</string>
+    <string name="motion_tap_copy">Copy</string>
+    <string name="motion_hud_title">Sparkline Accent</string>
+    <string name="motion_hud_desc">Choose the accent color and glow for the Net Cashflow graph.</string>
+    <string name="motion_glow_title">Glow Intensity</string>
+    <string name="motion_glow_desc">Adjust between a crisp hairline and a soft luminous glow.</string>
+    <string name="motion_glow_crisp">Crisp</string>
+    <string name="motion_glow_luminous">Luminous</string>
+</resources>

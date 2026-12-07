@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SF Symbols reference: house.fill. Solid (selected state), grid 24. Warna diatur lewat tint di Icon(). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3.4L3.2,11.1c-0.4,0.35 -0.15,1 0.38,1H5.5v7.4c0,0.55 0.45,1 1,1h3.5v-5.5c0,-0.28 0.22,-0.5 0.5,-0.5h3c0.28,0 0.5,0.22 0.5,0.5v5.5h3.5c0.55,0 1,-0.45 1,-1v-7.4h1.92c0.53,0 0.78,-0.65 0.38,-1L12,3.4z" />
+</vector>

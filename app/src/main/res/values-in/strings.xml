@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Walletz</string>
+    <string name="header_title">Walletz</string>
+    <string name="label_current_balance">Saldo Saat Ini</string>
+    <string name="home_recent_transactions">Transaksi Terakhir</string>
+    <string name="home_spending_flow">Alur Pengeluaran</string>
+    <string name="label_net_cashflow">Arus Kas Bersih</string>
+    <string name="home_last_7_days">7 Hari Terakhir</string>
+    <string name="home_see_all">Lihat semua</string>
+    <string name="label_income">Pemasukan</string>
+    <string name="label_expense">Pengeluaran</string>
+    <string name="label_transfer">Transfer</string>
+    <string name="tab_transactions">Transaksi</string>
+    <string name="tab_needs">Kebutuhan</string>
+    <string name="btn_add_transaction">+ Tambah Transaksi</string>
+    <string name="btn_add_need">+ Tambah Kebutuhan</string>
+    <string name="btn_add_short">+ Tambah</string>
+    <string name="btn_add_plus">+</string>
+    <string name="empty_transactions_title">Belum Ada Transaksi</string>
+    <string name="empty_transactions">Belum ada catatan untuk filter ini.</string>
+    <string name="empty_needs_title">Belum Ada Kebutuhan</string>
+    <string name="empty_needs">Barang atau rencana belanja akan muncul di sini.</string>
+    <string name="group_today">Hari Ini</string>
+    <string name="group_yesterday">Kemarin</string>
+    <string name="empty_category_stats">Belum ada pengeluaran tercatat pada periode ini.</string>
+
+    <string name="chip_all">Semua</string>
+    <string name="chip_income">Pemasukan</string>
+    <string name="chip_expense">Pengeluaran</string>
+
+    <string name="label_wallet_source">Sumber Kantong</string>
+    <string name="label_wallet_from">Dari Kantong (Sumber)</string>
+    <string name="label_wallet_to">Ke Kantong (Tujuan)</string>
+
+    <string name="cd_calendar">Filter Tanggal Kalender</string>
+    <string name="cd_category_stats">Statistik Pengeluaran per Kategori</string>
+    <string name="cd_manage_pockets">Kelola Kantong</string>
+    <string name="cd_more_menu">Menu Cadangan dan Pengaturan</string>
+    <string name="cd_income_icon">Ikon Pemasukan</string>
+    <string name="cd_expense_icon">Ikon Pengeluaran</string>
+    <string name="cd_tx_transfer">Transfer Antar Kantong</string>
+    <string name="cd_delete_item">Hapus Item</string>
+    <string name="cd_toggle_need">Tandai Kebutuhan Tercukupi</string>
+    <string name="cd_donut_chart">Diagram Donat Rincian Pengeluaran</string>
+    <string name="cd_toggle_privacy">Sembunyikan atau Tampilkan Saldo</string>
+    <string name="masked_balance">Rp ••••••</string>
+
+    <string name="scope_cumulative">Semua waktu</string>
+    <string name="scope_month_fmt">%1$s</string>
+    <string name="scope_date_fmt">Tanggal: %1$s</string>
+    <string name="needs_unfulfilled_label">Belum Terpenuhi</string>
+    <string name="needs_completed_section">Selesai</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_save">Simpan</string>
+    <string name="btn_apply">Terapkan</string>
+    <string name="btn_close">Tutup</string>
+    <string name="btn_discard">Buang</string>
+    <string name="btn_keep_editing">Lanjut Edit</string>
+    <string name="confirm_discard_title">Buang Perubahan?</string>
+    <string name="confirm_discard_msg">Perubahan yang belum disimpan akan hilang.</string>
+    <string name="btn_undo">Urungkan</string>
+
+    <string name="dialog_tx_new">Transaksi Baru</string>
+    <string name="dialog_tx_edit">Edit Transaksi</string>
+    <string name="hint_tx_title">Judul (opsional, mis. Makan Siang)</string>
+    <string name="hint_transfer_title">Judul transfer (opsional)</string>
+    <string name="label_currency_prefix">Rp</string>
+    <string name="hint_hero_amount">0</string>
+    <string name="label_category">Kategori</string>
+    <string name="label_date_sync">Tanggal</string>
+    <string name="hint_note_optional">Catatan opsional</string>
+    <string name="btn_add_note">Tambah Catatan</string>
+
+    <string name="dialog_need_new">Tambah Kebutuhan</string>
+    <string name="dialog_need_edit">Edit Kebutuhan</string>
+    <string name="hint_need_name">Nama kebutuhan (mis. Kuota Internet)</string>
+    <string name="hint_need_cost">Estimasi biaya</string>
+
+    <string name="dialog_adjust_title">Sesuaikan Saldo</string>
+    <string name="adjust_hint_fmt">Total tercatat (%1$s): %2$s</string>
+    <string name="adjust_pocket_recorded_fmt">Tercatat: %1$s</string>
+    <string name="hint_actual_balance">Saldo aktual</string>
+    <string name="hint_adjust_note">Catatan penyesuaian (opsional)</string>
+
+    <string name="dialog_stats_title">Ringkasan Pengeluaran</string>
+    <string name="stats_total_fmt">Total Pengeluaran (%1$s): %2$s</string>
+    <string name="stats_donut_categories_fmt">%1$d kategori</string>
+    <string name="donut_categories_label">kategori</string>
+
+    <string name="menu_manage_pockets">Kelola Kantong</string>
+    <string name="menu_adjust_balance">Sesuaikan Saldo</string>
+    <string name="menu_import_csv">Impor CSV</string>
+    <string name="menu_about">Tentang</string>
+    <string name="about_title">Walletz</string>
+    <string name="about_subtitle">Pencatat keuangan pribadi offline</string>
+    <string name="about_version_fmt">v%1$s</string>
+    <string name="about_section_privacy">Privasi &amp; Penyimpanan Lokal</string>
+    <string name="about_privacy_offline_title">Arsitektur 100% Offline</string>
+    <string name="about_privacy_offline_desc">Tanpa izin jaringan internet. Seluruh catatan tetap tersimpan di perangkat kecuali diekspor manual.</string>
+    <string name="about_privacy_preview_title">Proteksi Pratinjau Aplikasi</string>
+    <string name="about_privacy_preview_desc">Menghitamkan tampilan saldo di layar Recent Apps sambil tetap mengizinkan tangkapan layar normal.</string>
+    <string name="about_label_developer">Pengembang</string>
+    <string name="about_value_developer">saintxvz</string>
+    <string name="about_label_license">Lisensi</string>
+    <string name="about_value_license">Proprietary · EULA</string>
+    <string name="about_label_releases">Rilis</string>
+    <string name="about_value_releases">github.com/saintxvz</string>
+    <string name="about_releases_url">https://github.com/saintxvz/Walletz/releases</string>
+    <string name="about_eula_title">Perjanjian Lisensi Pengguna Akhir</string>
+    <string name="about_eula_body">Walletz dilisensikan untuk penggunaan pribadi dan non-komersial pada perangkat yang Anda miliki atau kendalikan. Dilarang melakukan rekayasa balik, dekompilasi, modifikasi, atau distribusi ulang APK tanpa izin tertulis dari pemegang hak cipta.
+
+Perangkat lunak ini disediakan &quot;sebagaimana adanya&quot; tanpa jaminan apa pun. Anda bertanggung jawab untuk membuat cadangan data lokal secara berkala.</string>
+    <string name="about_footer_copyright">© 2026 saintxvz · Hak Cipta Dilindungi</string>
+    <string name="menu_reset_month">Reset Bulan Ini</string>
+
+    <!-- Manage Pockets -->
+    <string name="dialog_manage_pockets_title">Kelola Kantong</string>
+    <string name="manage_pockets_subtitle">Tambah, ubah nama, pilih ikon &amp; warna, atau urutkan kantong Anda.</string>
+    <string name="btn_add_pocket">+ Kantong Baru</string>
+    <string name="dialog_pocket_new">Kantong Baru</string>
+    <string name="dialog_pocket_edit">Edit Kantong</string>
+    <string name="hint_pocket_name">Nama kantong (mis. GoPay, BCA, Tabungan)</string>
+    <string name="label_pocket_presets">Template Cepat</string>
+    <string name="label_pocket_icon">Ikon Kantong</string>
+    <string name="label_pocket_color">Warna Aksen</string>
+    <string name="cd_move_up">Geser ke Atas</string>
+    <string name="cd_move_down">Geser ke Bawah</string>
+    <string name="cd_edit_pocket">Edit Kantong</string>
+    <string name="cd_pocket_locked">Kantong terkunci</string>
+    <string name="msg_pocket_cash_locked">Kantong Tunai terkunci dan tidak bisa diubah namanya atau dihapus</string>
+    <string name="manage_pockets_cash_locked_note">Tunai terkunci: tidak bisa diubah namanya atau dihapus.</string>
+    <string name="cd_delete_pocket">Hapus Kantong</string>
+    <string name="confirm_delete_pocket_title">Hapus Kantong?</string>
+    <string name="confirm_delete_pocket_msg_fmt">Hapus kantong \"%1$s\"? Semua transaksi di kantong ini akan dipindahkan ke \"%2$s\".</string>
+    <string name="confirm_delete_pocket_empty_msg_fmt">Hapus kantong \"%1$s\"?</string>
+    <string name="msg_pocket_added">Kantong ditambahkan</string>
+    <string name="msg_pocket_updated">Kantong diperbarui</string>
+    <string name="msg_pocket_deleted">Kantong dihapus</string>
+    <string name="err_pocket_duplicate">Nama kantong sudah ada</string>
+    <string name="err_pocket_last_guard">Minimal diperlukan 1 kantong aktif</string>
+
+    <string name="err_name_required">Nama wajib diisi</string>
+    <string name="err_amount_positive">Nominal harus lebih dari 0</string>
+    <string name="err_amount_overflow">Nominal terlalu besar</string>
+    <string name="err_amount_invalid">Format nominal tidak valid</string>
+    <string name="err_actual_required">Masukkan nominal saldo aktual</string>
+    <string name="err_transfer_same_wallet">Kantong sumber dan tujuan harus berbeda</string>
+    <string name="err_io_read">Gagal membaca berkas yang dipilih</string>
+    <string name="err_io_write">Gagal menyimpan berkas ke tujuan</string>
+    <string name="btn_reset">Reset</string>
+    <string name="err_csv_too_large">Berkas terlalu besar untuk diimpor (maks 10 MB)</string>
+
+    <string name="msg_tx_saved">Transaksi tersimpan</string>
+    <string name="msg_tx_saved_filters_adjusted">Transaksi tersimpan. Filter disesuaikan agar tampil di daftar</string>
+    <string name="msg_tx_deleted">Transaksi dihapus</string>
+    <string name="msg_need_deleted">Kebutuhan dihapus</string>
+    <string name="msg_need_converted">Dicatat sebagai pengeluaran di %1$s</string>
+    <string name="msg_need_unlinked">Kebutuhan dibuka kembali &amp; pengeluaran terkait dihapus</string>
+    <string name="msg_balance_adjusted">Saldo disesuaikan</string>
+    <string name="msg_balance_unchanged">Saldo sudah sesuai dengan nominal target</string>
+    <string name="msg_csv_exported">CSV berhasil diekspor</string>
+    <string name="msg_csv_imported_fmt">Memulihkan %1$d transaksi &amp; %2$d kebutuhan</string>
+    <string name="msg_csv_imported_skipped_fmt">Memulihkan %1$d transaksi &amp; %2$d kebutuhan (%3$d baris tidak valid dilewati)</string>
+    <string name="msg_csv_empty_or_invalid">Berkas CSV kosong atau tidak berisi data Walletz yang valid. Data lama tidak diubah.</string>
+    <string name="msg_month_reset_fmt">Menghapus %1$d transaksi dari %2$s (cadangan internal tersimpan)</string>
+
+    <string name="default_adjust_title">Penyesuaian Saldo</string>
+    <string name="default_adjust_note">Penyesuaian saldo manual</string>
+    <string name="default_need_note">Dari daftar kebutuhan</string>
+    <string name="default_recurring_note">Transaksi rutin otomatis</string>
+    <string name="default_transfer_title_fmt">Transfer %1$s → %2$s</string>
+
+    <string name="confirm_import_csv_title">Konfirmasi Impor CSV</string>
+    <string name="confirm_import_csv_msg_fmt">Ditemukan %1$d transaksi dan %2$d kebutuhan. Data saat ini akan dicadangkan otomatis lalu diganti. Lanjutkan?</string>
+    <string name="confirm_import_csv_skipped_msg_fmt">Ditemukan %1$d transaksi dan %2$d kebutuhan (%3$d baris tidak valid dilewati). Data saat ini akan dicadangkan otomatis lalu diganti. Lanjutkan?</string>
+
+    <string name="confirm_delete_tx_title">Hapus Transaksi?</string>
+    <string name="confirm_delete_tx_msg_fmt">Hapus transaksi \"%1$s\" (%2$s)?</string>
+    <string name="confirm_delete_transfer_msg_fmt">Hapus transfer \"%1$s\" (%2$s)? Transaksi pasangan di kantong tujuan juga akan dihapus.</string>
+    <string name="confirm_delete_need_title">Hapus Kebutuhan?</string>
+    <string name="confirm_delete_need_msg_fmt">Hapus kebutuhan \"%1$s\" (%2$s)?</string>
+    <string name="btn_delete_confirm">Hapus</string>
+    <string name="confirm_reset_month_title">Reset Bulan Ini?</string>
+    <string name="confirm_reset_month_msg_fmt">Hapus semua transaksi di %1$s? Cadangan internal otomatis akan disimpan.
+
+Ketik RESET di bawah untuk konfirmasi:</string>
+    <string name="confirm_reset_month_count_fmt">%1$d transaksi akan dihapus.</string>
+    <string name="hint_type_reset">Ketik RESET</string>
+    <string name="btn_reset_month">Reset Bulan</string>
+    <string name="btn_understood">Mengerti</string>
+    <string name="dialog_insufficient_balance_title">Saldo Tidak Cukup</string>
+    <string name="dialog_insufficient_expense_msg_fmt">Saldo kantong tersedia (%1$s) lebih kecil dari pengeluaran \"%2$s\" sebesar %3$s.</string>
+    <string name="dialog_insufficient_change_msg_fmt">Mengubah \"%2$s\" akan membuat saldo kantong menjadi minus (tersedia %1$s, kurang %3$s).</string>
+    <string name="dialog_insufficient_need_msg_fmt">Saldo kantong tersedia (%1$s) lebih kecil dari estimasi kebutuhan \"%2$s\" sebesar %3$s.</string>
+    <string name="cd_filter_transactions">Filter transaksi</string>
+    <string name="cd_flow_prev_day">Hari sebelumnya</string>
+    <string name="cd_flow_next_day">Hari berikutnya</string>
+    <string name="dialog_filter_title">Filter Transaksi</string>
+    <string name="preset_amount_10k">+10rb</string>
+    <string name="preset_amount_20k">+20rb</string>
+    <string name="preset_amount_50k">+50rb</string>
+    <string name="preset_amount_100k">+100rb</string>
+
+    <string name="menu_export_report">Ekspor Laporan</string>
+    <string name="dialog_export_title">Ekspor Laporan</string>
+    <string name="dialog_export_subtitle">Pilih format berkas yang ingin disimpan.</string>
+    <string name="export_csv_title">Cadangan CSV (Semua Data)</string>
+    <string name="export_csv_desc">Cadangkan seluruh riwayat transaksi, kebutuhan, dan kantong lintas bulan.</string>
+    <string name="export_docx_title_fmt">Laporan DOCX (%1$s)</string>
+    <string name="export_docx_desc_ready_fmt">Dokumen Word berisi tabel ringkasan pemasukan, pengeluaran, sisa saldo, dan kebutuhan bulan aktif (%1$d data).</string>
+    <string name="export_docx_desc_locked_fmt">Minimal butuh 5 data gabungan (pemasukan, pengeluaran, kebutuhan) di bulan aktif. Saat ini baru %1$d/5 data.</string>
+    <string name="msg_docx_exported">Laporan DOCX berhasil diekspor</string>
+    <string name="err_docx_min_items">Minimal 5 data (pemasukan, pengeluaran, kebutuhan) di bulan aktif untuk ekspor DOCX</string>
+    <string name="menu_animation_settings">Pengaturan Animasi</string>
+    <string name="motion_title">Animasi</string>
+    <string name="motion_subtitle">Atur nuansa gerak di seluruh aplikasi.</string>
+    <string name="motion_speed">Kecepatan</string>
+    <string name="motion_bounce">Kekenyalan</string>
+    <string name="motion_stiffness">Kekakuan</string>
+    <string name="motion_reset">Kembalikan ke default</string>
+    <string name="motion_preview_hint">Ketuk untuk coba</string>
+    <string name="motion_system_note">Jika animasi dimatikan di pengaturan sistem, itu tetap diprioritaskan.</string>
+    <string name="busy_exporting">Mengekspor…</string>
+    <string name="busy_importing">Mengimpor…</string>
+    <string name="cd_busy_progress">Sedang diproses</string>
+    <string name="cd_tx_edit_action">Edit transaksi</string>
+    <string name="cd_tx_summary_fmt">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="ratio_used_fmt">%1$d%% pemasukan terpakai</string>
+    <string name="ratio_over_income">Pengeluaran melebihi pemasukan</string>
+    <string name="chip_more">Lainnya</string>
+    <string name="dialog_all_categories">Pilih Kategori</string>
+    <string name="period_all_time">Semua waktu</string>
+    <string name="period_this_month">Bulan ini</string>
+    <string name="period_pick_date">Pilih tanggal…</string>
+    <string name="btn_clear_filters">Reset Filter</string>
+    <string name="needs_remaining_fmt">Sisa setelah kebutuhan: %1$s</string>
+    <string name="label_need_quantity">Jumlah</string>
+    <string name="btn_summary_link">Ringkasan ›</string>
+    <string name="btn_done">Selesai</string>
+    <string name="cat_suggestion_fmt">Saran: %1$s</string>
+    <string name="menu_language_label">Bahasa</string>
+    <string name="label_balance_all_time">Kumulatif</string>
+    <string name="label_period_cashflow">Periode</string>
+    <string name="cd_period_scope">Ubah periode</string>
+    <string name="label_need_per_item">Nominal per item</string>
+    <string name="need_quantity_preview_fmt">%1$d × %2$s = %3$s</string>
+    <string name="tab_home">Beranda</string>
+    <string name="label_spending_summary">Ringkasan Pengeluaran</string>
+    <string name="empty_spending_summary">Belum ada pengeluaran di periode ini</string>
+    <string name="label_see_details">Detail</string>
+    <string name="home_no_expenses">Tidak ada pengeluaran</string>
+    <string name="menu_filter">Filter</string>
+    <string name="menu_stats">Statistik Kategori</string>
+    <string name="menu_settings">Pengaturan</string>
+    <string name="settings_data_section">Cadangan &amp; Ekspor</string>
+    <string name="action_edit">Ubah</string>
+    <string name="home_summary">Ringkasan</string>
+    <string name="cd_stats">Statistik Kategori</string>
+    <string name="cd_settings">Pengaturan</string>
+    <string name="search_transactions_placeholder">Cari</string>
+    <string name="tx_group_this_week">Minggu Ini</string>
+    <string name="tx_group_last_month">Bulan Sebelumnya</string>
+    <string name="tx_group_earlier">Lebih Lama</string>
+    <string name="btn_clear">Hapus</string>
+    <string name="action_duplicate">Duplikat</string>
+    <string name="action_copy_amount">Salin Nominal</string>
+    <string name="msg_amount_copied">Nominal disalin</string>
+    <string name="biometric_unlock_title">Tampilkan Saldo</string>
+    <string name="biometric_unlock_subtitle">Autentikasi untuk menampilkan saldo Anda</string>
+    <string name="shortcut_add_expense">Catat Pengeluaran</string>
+    <string name="shortcut_add_income">Catat Pemasukan</string>
+    <string name="shortcut_add_need">Tambah Kebutuhan</string>
+    <string name="widget_balance_desc">Lihat saldo Walletz dan catat cepat 1-ketukan</string>
+
+    <!-- One-Tap Rebalance (#A) -->
+    <string name="btn_rebalance_continue_fmt">Top-up %1$s dari %2$s &amp; Lanjutkan</string>
+    <string name="default_rebalance_title_fmt">Top-up otomatis %1$s → %2$s</string>
+
+    <!-- Cooling-Off Timer Anti-Impulsif (#B) -->
+    <string name="label_cooling_off">Timer Anti-Impulsif</string>
+    <string name="cooling_off_off">Mati</string>
+    <string name="cooling_off_48h">48 Jam</string>
+    <string name="cooling_off_7d">7 Hari</string>
+    <string name="msg_need_cooling_off_locked_fmt">Masih dikunci anti-impulsif (%1$s). Edit item jika ingin buka lebih awal.</string>
+    <string name="action_unlock_cooling_off">Buka kunci sekarang</string>
+
+    <!-- Monthly Editorial Recap PNG (#C) -->
+    <string name="btn_save_monthly_recap">Simpan Kartu Rekap PNG</string>
+    <string name="msg_recap_saved_fmt">Kartu rekap disimpan ke Pictures/Walletz (%1$s)</string>
+    <string name="msg_recap_failed">Gagal menyimpan kartu rekap bulanan</string>
+
+    <!-- Auto-Draft Notifications (#D) -->
+    <string name="menu_auto_draft_notif">Auto-Draft Notifikasi (QRIS / E-Wallet)</string>
+    <string name="auto_draft_status_on">Aktif</string>
+    <string name="auto_draft_status_off">Nonaktif</string>
+    <string name="auto_draft_banner_title">Auto-Draft Terdeteksi</string>
+    <string name="auto_draft_banner_count_fmt">%1$d draft menunggu</string>
+    <string name="btn_draft_save">Simpan</string>
+    <string name="btn_draft_edit">Edit</string>
+    <string name="btn_draft_dismiss">Abaikan</string>
+
+    <!-- Auto-Learning Merchant Memory (#E) -->
+    <string name="label_learned_suggestion_fmt">Diingat: %1$s</string>
+
+    <!-- Natural Quick Input & Time-Travel Scrubber -->
+    <string name="hint_quick_input">Cepat: Kopi 28k shopeepay…</string>
+    <string name="btn_quick_apply">Terapkan</string>
+    <string name="label_balance_at_day_fmt">Saldo · %1$s</string>
+
+    <!-- iOS 26 Ultra-Craft Suite -->
+    <string name="spotlight_title">Spotlight</string>
+    <string name="hint_spotlight">Ketik \"Kopi 28k ovo\" atau cari…</string>
+    <string name="badge_zero_spend_fmt">%1$d hari tanpa jajan</string>
+    <string name="done_transfer_label">Transfer Berhasil</string>
+    <string name="action_repeat_quick">Ulangi</string>
+    <string name="action_copy_balance">Salin Saldo</string>
+    <string name="action_show_balance">Tampilkan Saldo</string>
+    <string name="action_hide_balance">Sembunyikan Saldo</string>
+    <string name="action_quick_transfer">Transfer Cepat</string>
+    <string name="action_quick_income">Catat Pemasukan</string>
+    <string name="btn_today">Hari Ini</string>
+    <string name="btn_view_category_tx">Lihat Transaksi Kategori Ini</string>
+    <string name="menu_ui_tock_sound">Suara UI Halus</string>
+    <string name="menu_app_icon">Ikon Aplikasi</string>
+    <string name="icon_classic">Terang</string>
+    <string name="icon_obsidian">Obsidian</string>
+    <string name="icon_titanium">Titanium</string>
+    <string name="icon_blue">Biru</string>
+    <string name="dialog_shake_undo_title">Urungkan Hapus?</string>
+    <string name="dialog_shake_undo_msg">Kembalikan transaksi yang baru saja dihapus?</string>
+    <string name="msg_icon_updated">Ikon aplikasi diperbarui</string>
+    <string name="range_7d">7H</string>
+    <string name="range_14d">14H</string>
+    <string name="range_30d">30H</string>
+
+    <!-- Native Dark Mode Toggle -->
+    <string name="cd_toggle_theme">Ganti tema tampilan</string>
+    <string name="msg_theme_system">Tema mengikuti sistem HP</string>
+
+    <!-- Onboarding & Month Stepper -->
+    <string name="onboarding_step1_title">Saldo Awal Tunai</string>
+    <string name="onboarding_step1_desc">Masukkan saldo Tunai lo saat ini biar ringkasan langsung akurat. Bisa dilewati dan diisi nanti.</string>
+    <string name="onboarding_step2_title">Auto-Draft Notifikasi</string>
+    <string name="onboarding_step2_desc">Opsional: izinkan Walletz menangkap notifikasi ShopeePay, OVO, GoPay, DANA &amp; m-banking jadi draft 1-tap. 100% offline.</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Lanjut</string>
+    <string name="onboarding_enable_notif">Aktifkan Akses Notifikasi</string>
+    <string name="onboarding_finish">Mulai Pakai Walletz</string>
+    <string name="onboarding_opening_balance_title">Saldo Awal</string>
+    <string name="cd_prev_month">Bulan sebelumnya</string>
+    <string name="cd_next_month">Bulan berikutnya</string>
+    <string name="menu_motion_lab">Rasa &amp; Animasi</string>
+    <string name="motion_lab_title">Rasa &amp; Animasi</string>
+    <string name="motion_lab_subtitle">Sesuaikan gerak, kaca, getaran, dan suara</string>
+    <string name="motion_lab_preview_title">Area Coba Langsung</string>
+    <string name="motion_lab_preview_hint">Ketuk, tahan, atau miringkan</string>
+    <string name="motion_lab_presets_title">Preset Cepat</string>
+    <string name="motion_preset_liquid">iOS Liquid</string>
+    <string name="motion_preset_snappy">Snappy</string>
+    <string name="motion_preset_playful">Playful</string>
+    <string name="motion_preset_calm">Tenang</string>
+    <string name="motion_preset_custom">Kustom</string>
+    <string name="motion_speed_title">Tempo Gerak</string>
+    <string name="motion_speed_desc">Seberapa cepat sheet, kartu, dan transisi berpindah di layar.</string>
+    <string name="motion_bounce_title">Kekenyalan</string>
+    <string name="motion_bounce_desc">Efek membal saat tombol dilepas atau pill mendarat di posisinya.</string>
+    <string name="motion_response_title">Responsivitas</string>
+    <string name="motion_response_desc">Seberapa sigap pegas bereaksi begitu jari menyentuh layar.</string>
+    <string name="motion_swell_title">Melar Kaca Tab Bar</string>
+    <string name="motion_swell_desc">Seberapa besar gelembung kaca membesar keluar bingkai saat ditekan.</string>
+    <string name="motion_tilt_title">Kemiringan 3D Kartu</string>
+    <string name="motion_tilt_desc">Efek miring halus kartu saldo mengikuti gerakan HP.</string>
+    <string name="motion_sound_title">Suara Klik Sentuhan</string>
+    <string name="motion_sound_desc">Suara klik halus setiap kali menyentuh tombol atau menggeser tab.</string>
+    <string name="motion_sound_glass">Kaca</string>
+    <string name="motion_sound_click">Klik</string>
+    <string name="motion_sound_wood">Kayu</string>
+    <string name="motion_sound_off">Mati</string>
+    <string name="motion_glass_title">Kejernihan Kaca</string>
+    <string name="motion_glass_desc">Atur karakter optik Liquid Glass dari bening kristal sampai buram matte.</string>
+    <string name="motion_glass_crystal">Kristal</string>
+    <string name="motion_glass_frosted">Buram</string>
+    <string name="motion_haptic_title">Bobot Getaran</string>
+    <string name="motion_haptic_desc">Ketegasan getaran haptic di tiap ketukan, slider, dan konfirmasi.</string>
+    <string name="motion_haptic_whisper">Halus</string>
+    <string name="motion_haptic_crisp">Tajam</string>
+    <string name="motion_haptic_heavy">Berat</string>
+    <string name="motion_haptic_off">Mati</string>
+    <string name="motion_gestures_title">Peta Gestur</string>
+    <string name="motion_shake_title">Goyang HP</string>
+    <string name="motion_shake_desc">Aksi saat menggoyangkan HP (Shake-to-Undo tetap aktif otomatis usai hapus).</string>
+    <string name="motion_shake_hide">Sembunyikan</string>
+    <string name="motion_shake_expense">Catat Cepat</string>
+    <string name="motion_shake_off">Mati</string>
+    <string name="motion_balance_tap_title">Ketuk Saldo</string>
+    <string name="motion_balance_tap_desc">Aksi saat mengetuk angka saldo utama di halaman Home.</string>
+    <string name="motion_tap_hide">Sembunyikan</string>
+    <string name="motion_tap_copy">Salin</string>
+    <string name="motion_hud_title">Aksen Garis Grafik</string>
+    <string name="motion_hud_desc">Pilih warna aksen dan pendar cahaya untuk grafik Net Cashflow.</string>
+    <string name="motion_glow_title">Intensitas Glow</string>
+    <string name="motion_glow_desc">Atur dari garis tipis tajam hingga pendar cahaya lembut.</string>
+    <string name="motion_glow_crisp">Tajam</string>
+    <string name="motion_glow_luminous">Menyala</string>
+</resources>

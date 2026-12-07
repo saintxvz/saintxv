@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SF Symbols reference: gamecontroller. Garis (regular), grid 24. Warna diatur lewat tint di Icon(). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7,8h10a4.5,4.5 0 0,1 4.5,4.5v0.5a3.4,3.4 0 0,1 -5.9,2.3L14.5,14.2h-5L8.4,15.3A3.4,3.4 0 0,1 2.5,13v-0.5A4.5,4.5 0 0,1 7,8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.85" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7.5,10.8v3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.85" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6,12.3h3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.85" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.15,11.3a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M17.15,13.3a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0z" />
+</vector>
