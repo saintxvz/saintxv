@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<full-backup-content>
-    <exclude domain="database" path="walletz.db" />
-    <exclude domain="database" path="walletz.db-shm" />
-    <exclude domain="database" path="walletz.db-wal" />
-    <!-- Auto-backup CSV (filesDir/auto_backups) berisi seluruh data keuangan dalam teks biasa. -->
-    <exclude domain="file" path="auto_backups/" />
-</full-backup-content>
