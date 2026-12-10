@@ -13,12 +13,12 @@ on:
         type: boolean
         default: false
       run_tests:
-        description: 'Jalankan unit test sebelum build?'
+        description: 'Jalankan flutter analyze & flutter test sebelum build?'
         type: boolean
-        default: false
+        default: true
 
 env:
-  GRADLE_VERSION: '9.6.0'
+  GRADLE_VERSION: '8.10.2'
 
 concurrency:
   group: build-${{ github.ref }}
@@ -30,7 +30,7 @@ defaults:
 
 jobs:
   build:
-    name: Build Walletz APK
+    name: Build Walletz Flutter APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -38,7 +38,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Siapkan source project dari ZIP
+      - name: Siapkan source project Flutter dari ZIP
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -47,26 +47,28 @@ jobs:
             echo "::error::Tidak ada file .zip di root repo."
             exit 1
           fi
-          ZIP_FILE="${files[0]}"
+          # Pilih file ZIP terbaru jika ada lebih dari satu arsip di root repo
+          ZIP_FILE=$(ls -1t *.zip | head -n 1)
           echo "Mengekstrak $ZIP_FILE ..."
 
           EXTRACT_DIR="$RUNNER_TEMP/unzipped_project"
           rm -rf "$EXTRACT_DIR" && mkdir -p "$EXTRACT_DIR"
           unzip -oq "$ZIP_FILE" -d "$EXTRACT_DIR"
 
-          SETTINGS_FILE=$(find "$EXTRACT_DIR" -maxdepth 4 \
-            \( -name 'settings.gradle.kts' -o -name 'settings.gradle' \) \
+          PUBSPEC_FILE=$(find "$EXTRACT_DIR" -maxdepth 4 \
+            -name 'pubspec.yaml' \
             -not -path '*/__MACOSX/*' \
             | awk '{ print length($0) " " $0 }' | sort -n | sed -n '1s/^[0-9]* //p')
-          if [ -z "$SETTINGS_FILE" ]; then
-            echo "::error::settings.gradle(.kts) tidak ditemukan di dalam $ZIP_FILE"
+          if [ -z "$PUBSPEC_FILE" ]; then
+            echo "::error::pubspec.yaml tidak ditemukan di dalam $ZIP_FILE"
             exit 1
           fi
-          PROJECT_ROOT=$(dirname "$SETTINGS_FILE")
-          echo "Project root di dalam ZIP: $PROJECT_ROOT"
+          PROJECT_ROOT=$(dirname "$PUBSPEC_FILE")
+          echo "Project root Flutter di dalam ZIP: $PROJECT_ROOT"
 
           find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 \
             ! -name '.git' ! -name '.github' ! -name '*.zip' \
+            ! -name '*.jks' ! -name '*.keystore' \
             -exec rm -rf {} +
           tar -C "$PROJECT_ROOT" --exclude='.github' --exclude='.git' -cf - . \
             | tar -C "$GITHUB_WORKSPACE" -xf -
@@ -77,60 +79,54 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
       - name: Set up Gradle ${{ env.GRADLE_VERSION }}
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-provider: basic
 
-      - name: Cek versi Gradle (wrapper vs CI)
+      - name: Pastikan Gradle wrapper tersedia di android/
         run: |
-          PROPS="gradle/wrapper/gradle-wrapper.properties"
-          if [ -f "$PROPS" ]; then
-            WRAPPER_VER=$(sed -nE 's#.*gradle-([0-9][0-9.]*)-(bin|all)\.zip.*#\1#p' "$PROPS" | head -n 1)
-            if [ -n "$WRAPPER_VER" ] && [ "$WRAPPER_VER" != "$GRADLE_VERSION" ]; then
-              echo "::warning::Gradle wrapper memakai $WRAPPER_VER, CI memakai $GRADLE_VERSION. Samakan supaya build lokal dan CI konsisten."
-            fi
+          set -euo pipefail
+          if [ ! -x "android/gradlew" ]; then
+            (cd android && gradle wrapper --gradle-version "$GRADLE_VERSION")
+            chmod +x android/gradlew
           fi
 
-      - name: Cache Android SDK 37 & Build Tools 36.0.0
+      - name: Cache Android SDK 35 & Build Tools 35.0.0
         id: sdk-cache
         uses: actions/cache@v4
         with:
           path: |
-            ${{ env.ANDROID_HOME }}/platforms/android-37*
-            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+            ${{ env.ANDROID_HOME }}/platforms/android-35
+            ${{ env.ANDROID_HOME }}/build-tools/35.0.0
             ${{ env.ANDROID_HOME }}/licenses
-          key: android-sdk-${{ runner.os }}-37.0-37.1-bt36.0.0
+          key: android-sdk-${{ runner.os }}-35-bt35.0.0
 
-      - name: Accept Android SDK licenses & install SDK 37.0 + 37.1
+      - name: Accept Android SDK licenses & install SDK 35
         if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null || true
-            if ! "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0"; then
-              "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;36.0.0"
-            fi
-            if ! "$SDKMANAGER" --install "platforms;android-37.1"; then
-              if ! "$SDKMANAGER" --channel=3 --install "platforms;android-37.1"; then
-                echo "::warning::Paket platforms;android-37.1 tidak bisa dipasang. Cek nama paket dengan: sdkmanager --list | grep android-37"
-              fi
-            fi
-          fi
-          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
-            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
+            "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
           fi
 
-      - name: Baca versi app
+      - name: Baca versi app dari pubspec.yaml
         id: meta
         run: |
-          VERSION=$(sed -nE 's/.*versionName *= *"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
+          VERSION=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml | head -n 1)
           echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
           echo "Versi app: ${VERSION:-dev}"
 
-      - name: Siapkan keystore release
+      - name: Siapkan keystore release & android/key.properties
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -146,14 +142,19 @@ jobs:
                 exit 1
               fi
             done
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            if [ ! -s "$RUNNER_TEMP/release.keystore" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "android/app/release.keystore"
+            if [ ! -s "android/app/release.keystore" ]; then
               echo "::error::KEYSTORE_BASE64 tidak bisa didecode (hasilnya kosong). Salin ulang teks base64 secara utuh."
               exit 1
             fi
-            echo "path=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
+            cat <<EOF > "android/key.properties"
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=release.keystore
+          EOF
             echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Keystore release terdeteksi."
+            echo "Keystore release & android/key.properties siap."
           elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "::error::Build tag rilis butuh secret KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, dan KEY_PASSWORD."
             exit 1
@@ -162,67 +163,62 @@ jobs:
             echo "::warning::Secret keystore tidak tersedia. APK release ditandatangani kunci debug dan hanya untuk uji, jangan dibagikan."
           fi
 
-      - name: Jalankan unit test
-        if: ${{ inputs.run_tests }}
-        run: gradle testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
+      - name: Flutter pub get
+        run: flutter pub get
 
-      - name: Build APK
+      - name: Jalankan flutter analyze & flutter test
+        if: ${{ inputs.run_tests || github.event_name != 'workflow_dispatch' }}
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build APK Flutter (arm64-v8a)
         id: build
         env:
-          KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_org.gradle.jvmargs: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
           ORG_GRADLE_PROJECT_kotlin.daemon.jvmargs: "-Xmx1536m"
         run: |
-          TASKS="assembleRelease"
+          set -euo pipefail
+          flutter build apk --release --target-platform android-arm64
           if [ "${{ inputs.build_debug }}" = "true" ]; then
-            TASKS="assembleDebug assembleRelease"
+            flutter build apk --debug --target-platform android-arm64
           fi
-          SIGNING_FLAG=""
-          if [ "${{ steps.keystore.outputs.signed }}" != "true" ]; then
-            SIGNING_FLAG="-PallowDebugSigning"
-          fi
-          gradle $TASKS $SIGNING_FLAG --no-daemon --max-workers=2 --stacktrace
 
       - name: Verifikasi tanda tangan release
         if: ${{ steps.keystore.outputs.signed == 'true' }}
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/release/app-release.apk"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
           if [ ! -f "$APK" ]; then
-            echo "::error::$APK tidak ditemukan. APK release tidak ditandatangani (kemungkinan keystore tidak terbaca)."
-            ls -la app/build/outputs/apk/release || true
+            echo "::error::$APK tidak ditemukan."
+            ls -la build/app/outputs/flutter-apk || true
             exit 1
           fi
           APKSIGNER=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner | sort -V | tail -n 1)
           "$APKSIGNER" verify --print-certs "$APK"
 
-      - name: Rename APK
+      - name: Rename APK & Ringkasan
         if: ${{ !cancelled() }}
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           SIGNED: ${{ steps.keystore.outputs.signed }}
         run: |
           mkdir -p dist
-          OUT=app/build/outputs/apk
-          if [ -f "$OUT/debug/app-debug.apk" ]; then
-            cp "$OUT/debug/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
+          OUT="build/app/outputs/flutter-apk"
+          if [ -f "$OUT/app-debug.apk" ]; then
+            cp "$OUT/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
           fi
-          if [ -f "$OUT/release/app-release.apk" ]; then
+          if [ -f "$OUT/app-release.apk" ]; then
             if [ "$SIGNED" = "true" ]; then
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
+              cp "$OUT/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
             else
-              cp "$OUT/release/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
+              cp "$OUT/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
             fi
-          elif [ -f "$OUT/release/app-release-unsigned.apk" ]; then
-            cp "$OUT/release/app-release-unsigned.apk" "dist/Walletz-${VERSION}-release-unsigned.apk"
           fi
           ls -la dist
 
           {
-            echo "### APK hasil build"
+            echo "### APK hasil build (Flutter v4)"
             for f in dist/*.apk; do
               if [ -e "$f" ]; then
                 echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
