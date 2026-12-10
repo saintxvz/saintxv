@@ -38,31 +38,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Flutter (stable)
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          cache: true
-
-      - name: Set up Gradle ${{ env.GRADLE_VERSION }}
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-provider: basic
-
-      - name: Siapkan proyek, keystore & Gradle wrapper
-        id: setup
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Ekstrak proyek Flutter dari ZIP
+        id: extract
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -97,6 +74,33 @@ jobs:
           VERSION=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml | head -n 1)
           echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Set up Gradle ${{ env.GRADLE_VERSION }}
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-provider: basic
+
+      - name: Siapkan keystore, SDK 35 & Gradle wrapper
+        id: setup
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ]; then
             for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
               if [ -z "${!name}" ]; then
@@ -121,7 +125,6 @@ jobs:
             echo "::warning::Secret keystore tidak tersedia; memakai signing debug."
           fi
 
-          # Pastikan Android SDK 35 tersedia (skip install jika sudah ada di runner)
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           if [ ! -d "$SDK_ROOT/platforms/android-35" ] || [ ! -d "$SDK_ROOT/build-tools/35.0.0" ]; then
             SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -129,7 +132,6 @@ jobs:
             "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
           fi
 
-          # Tulis android/local.properties & flutter pub get SEBELUM gradle wrapper
           FLUTTER_SDK=$(dirname "$(dirname "$(which flutter)")")
           cat <<EOF > "android/local.properties"
           sdk.dir=${SDK_ROOT}
@@ -150,7 +152,7 @@ jobs:
 
       - name: Build & Verifikasi APK (arm64-v8a)
         env:
-          VERSION: ${{ steps.setup.outputs.version }}
+          VERSION: ${{ steps.extract.outputs.version }}
           SIGNED: ${{ steps.setup.outputs.signed }}
           ORG_GRADLE_PROJECT_org.gradle.jvmargs: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
           ORG_GRADLE_PROJECT_kotlin.daemon.jvmargs: "-Xmx1536m"
@@ -188,6 +190,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: Walletz-APKs-${{ steps.setup.outputs.version }}
+          name: Walletz-APKs-${{ steps.extract.outputs.version }}
           path: dist/*.apk
           if-no-files-found: warn
