@@ -1,197 +1,95 @@
-name: Build Walletz APK
+name: Build App
 
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
     inputs:
-      build_debug:
-        description: 'Ikut build APK debug selain release?'
+      build_release:
+        description: "Build signed Release APK (requires keystore secrets)"
         type: boolean
         default: false
-      run_tests:
-        description: 'Jalankan flutter analyze & flutter test sebelum build?'
-        type: boolean
-        default: true
-
-env:
-  GRADLE_VERSION: '9.5.0'
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: android-ci-${{ github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    shell: bash
 
 jobs:
   build:
-    name: Build Walletz Flutter APK
+    name: Test & Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 25
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Ekstrak proyek Flutter dari ZIP
-        id: extract
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          files=( *.zip )
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "::error::Tidak ada file .zip di root repo."
-            exit 1
-          fi
-          ZIP_FILE=$(ls -1t *.zip | head -n 1)
-          echo "Mengekstrak $ZIP_FILE ..."
-
-          EXTRACT_DIR="$RUNNER_TEMP/unzipped_project"
-          rm -rf "$EXTRACT_DIR" && mkdir -p "$EXTRACT_DIR"
-          unzip -oq "$ZIP_FILE" -d "$EXTRACT_DIR"
-
-          PUBSPEC_FILE=$(find "$EXTRACT_DIR" -maxdepth 4 \
-            -name 'pubspec.yaml' \
-            -not -path '*/__MACOSX/*' \
-            | awk '{ print length($0) " " $0 }' | sort -n | sed -n '1s/^[0-9]* //p')
-          if [ -z "$PUBSPEC_FILE" ]; then
-            echo "::error::pubspec.yaml tidak ditemukan di dalam $ZIP_FILE"
-            exit 1
-          fi
-          PROJECT_ROOT=$(dirname "$PUBSPEC_FILE")
-          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 \
-            ! -name '.git' ! -name '.github' ! -name '*.zip' \
-            ! -name '*.jks' ! -name '*.keystore' \
-            -exec rm -rf {} +
-          tar -C "$PROJECT_ROOT" --exclude='.github' --exclude='.git' -cf - . \
-            | tar -C "$GITHUB_WORKSPACE" -xf -
-
-          VERSION=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml | head -n 1)
-          echo "version=${VERSION:-dev}" >> "$GITHUB_OUTPUT"
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Set up Flutter (stable)
-        uses: subosito/flutter-action@v2
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: Run Debug Unit Tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Upload Unit Test Reports (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          channel: 'stable'
-          cache: true
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest/
+          retention-days: 7
 
-      - name: Set up Gradle ${{ env.GRADLE_VERSION }}
-        uses: gradle/actions/setup-gradle@v6
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-provider: basic
+          name: walletz-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
 
-      - name: Siapkan keystore, SDK 36 & Gradle wrapper
-        id: setup
+      - name: Decode Release Keystore
+        id: keystore
+        if: >
+          (github.event_name == 'workflow_dispatch' && inputs.build_release) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Signed Release APK
+        if: steps.keystore.outputs.has_keystore == 'true'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-              if [ -z "${!name}" ]; then
-                echo "::error::Secret $name kosong."
-                exit 1
-              fi
-            done
-            echo "$KEYSTORE_BASE64" | base64 -d > "android/app/release.keystore"
-            [ -s "android/app/release.keystore" ] || { echo "::error::KEYSTORE_BASE64 gagal didecode."; exit 1; }
-            cat <<EOF > "android/key.properties"
-          storePassword=${KEYSTORE_PASSWORD}
-          keyPassword=${KEY_PASSWORD}
-          keyAlias=${KEY_ALIAS}
-          storeFile=release.keystore
-          EOF
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "::error::Tag rilis wajib memiliki 4 secret keystore."
-            exit 1
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Secret keystore tidak tersedia; memakai signing debug."
-          fi
+        run: ./gradlew assembleRelease --stacktrace
 
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          if [ ! -d "$SDK_ROOT/platforms/android-36" ] || [ ! -d "$SDK_ROOT/build-tools/36.0.0" ]; then
-            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-            yes | "$SDKMANAGER" --licenses > /dev/null || true
-            "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
-          fi
-
-          sed -i 's/compileSdk = 35/compileSdk = 36/' android/app/build.gradle.kts
-
-          FLUTTER_SDK=$(dirname "$(dirname "$(which flutter)")")
-          cat <<EOF > "android/local.properties"
-          sdk.dir=${SDK_ROOT}
-          flutter.sdk=${FLUTTER_SDK}
-          EOF
-          flutter pub get
-
-          if [ ! -x "android/gradlew" ]; then
-            (cd android && gradle wrapper --gradle-version "$GRADLE_VERSION")
-            chmod +x android/gradlew
-          fi
-
-      - name: Analyze & Test
-        if: ${{ inputs.run_tests || github.event_name != 'workflow_dispatch' }}
-        run: |
-          flutter analyze --no-fatal-infos
-          flutter test
-
-      - name: Build & Verifikasi APK (arm64-v8a)
-        env:
-          VERSION: ${{ steps.extract.outputs.version }}
-          SIGNED: ${{ steps.setup.outputs.signed }}
-          ORG_GRADLE_PROJECT_org.gradle.jvmargs: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
-          ORG_GRADLE_PROJECT_kotlin.daemon.jvmargs: "-Xmx1536m"
-        run: |
-          set -euo pipefail
-          flutter build apk --release --target-platform android-arm64
-          if [ "${{ inputs.build_debug }}" = "true" ]; then
-            flutter build apk --debug --target-platform android-arm64
-          fi
-
-          OUT="build/app/outputs/flutter-apk"
-          if [ "$SIGNED" = "true" ]; then
-            APKSIGNER=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner | sort -V | tail -n 1)
-            "$APKSIGNER" verify --print-certs "$OUT/app-release.apk"
-          fi
-
-          mkdir -p dist
-          [ -f "$OUT/app-debug.apk" ] && cp "$OUT/app-debug.apk" "dist/Walletz-${VERSION}-debug.apk"
-          if [ -f "$OUT/app-release.apk" ]; then
-            if [ "$SIGNED" = "true" ]; then
-              cp "$OUT/app-release.apk" "dist/Walletz-${VERSION}-release.apk"
-            else
-              cp "$OUT/app-release.apk" "dist/Walletz-${VERSION}-release-DEBUGKEY.apk"
-            fi
-          fi
-
-          {
-            echo "### APK hasil build (Flutter v5)"
-            for f in dist/*.apk; do
-              [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload APK Artifact
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+      - name: Upload Release APK
+        if: steps.keystore.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
         with:
-          name: Walletz-APKs-${{ steps.extract.outputs.version }}
-          path: dist/*.apk
-          if-no-files-found: warn
+          name: walletz-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      - name: Clean up Release Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
