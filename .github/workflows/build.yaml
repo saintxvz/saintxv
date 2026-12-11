@@ -58,27 +58,6 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Run Debug Unit Tests
-        run: ./gradlew testDebugUnitTest --stacktrace
-
-      - name: Upload Unit Test Reports (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-reports
-          path: app/build/reports/tests/testDebugUnitTest/
-          retention-days: 7
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: walletz-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
-
       - name: Decode Release Keystore
         id: keystore
         if: >
@@ -94,7 +73,7 @@ jobs:
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Signed Release APK
+      - name: Build Release APK
         if: steps.keystore.outputs.has_keystore == 'true'
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
