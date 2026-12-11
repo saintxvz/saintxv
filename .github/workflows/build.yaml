@@ -18,7 +18,7 @@ on:
         default: true
 
 env:
-  GRADLE_VERSION: '8.10.2'
+  GRADLE_VERSION: '9.5.0'
 
 concurrency:
   group: build-${{ github.ref }}
@@ -180,7 +180,7 @@ jobs:
           fi
 
           {
-            echo "### APK hasil build (Flutter v4)"
+            echo "### APK hasil build (Flutter v5)"
             for f in dist/*.apk; do
               [ -e "$f" ] && echo "- \`$(basename "$f")\` ($(du -h "$f" | cut -f1))"
             done
