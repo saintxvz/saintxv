@@ -1,4 +1,4 @@
-name: Android Release Build
+name: Release Build
 
 on:
   push:
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   release:
-    name: Build Release APK
+    name: Build Coffer APK
     runs-on: ubuntu-latest
 
     steps:
