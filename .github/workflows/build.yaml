@@ -111,7 +111,7 @@ jobs:
           name: coffer-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
       - name: Clean up Release Keystore
         if: ${{ always() && inputs.build_release_apk }}
