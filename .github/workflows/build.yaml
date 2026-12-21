@@ -1,118 +1,46 @@
-name: Build & Test Coffer
+name: Build SignalScope
 
 on:
+  push:
+    branches: ["**"]
+  pull_request:
   workflow_dispatch:
-    inputs:
-      run_unit_tests:
-        description: "Run Debug Unit Tests (testDebugUnitTest)"
-        type: boolean
-        default: true
-      build_release_apk:
-        description: "Build & Upload Release APK (assembleRelease)"
-        type: boolean
-        default: true
-
-concurrency:
-  group: android-release-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
-    name: Test & Build Coffer
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip project archive (if present)
-        shell: bash
-        run: |
-          if [ ! -f "./gradlew" ]; then
-            ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
-            if [ -n "$ZIP_FILE" ]; then
-              echo "Extracting $ZIP_FILE..."
-              TMP_DIR="$RUNNER_TEMP/extracted_project"
-              rm -rf "$TMP_DIR" && mkdir -p "$TMP_DIR"
-              unzip -o -q "$ZIP_FILE" -d "$TMP_DIR"
-              SUBDIR=$(find "$TMP_DIR" -maxdepth 2 -name "gradlew" -printf '%h\n' | head -n 1)
-              if [ -z "$SUBDIR" ]; then
-                echo "gradlew not found inside $ZIP_FILE."
-                exit 1
-              fi
-              rsync -a --exclude='.git' --exclude='.github' "$SUBDIR/" ./
-              rm -rf "$TMP_DIR"
-            else
-              echo "No gradlew or .zip archive found in repository root."
-              exit 1
-            fi
-          fi
-
-      - name: Set up JDK 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Accept Android SDK licenses
-        shell: bash
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" --licenses >/dev/null || true
-          fi
-
-      - name: Setup Gradle
+      - name: Setup Gradle 9.3.1 (tanpa cache)
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+          cache-disabled: true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
+      - name: Compile Release Kotlin
+        run: gradle compileReleaseKotlin --stacktrace --no-daemon
 
-      - name: Run Debug Unit Tests
-        if: ${{ inputs.run_unit_tests }}
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Run Unit Tests
+        run: gradle testDebugUnitTest --stacktrace --no-daemon
 
-      - name: Upload Unit Test Report
-        if: ${{ always() && inputs.run_unit_tests }}
+      - name: Assemble Release APK (debug signing)
+        run: gradle assembleRelease -PallowDebugSigning --stacktrace --no-daemon
+
+      - name: Upload APK Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: coffer-debug-unit-test-report
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Decode Release Keystore
-        if: ${{ inputs.build_release_apk }}
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Missing one or more required keystore secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)."
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
-
-      - name: Build Release APK
-        if: ${{ inputs.build_release_apk }}
-        env:
-          KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
-
-      - name: Upload Release APK
-        if: ${{ inputs.build_release_apk }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: coffer-apk
+          name: SignalScope-release-apk
           path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
           retention-days: 1
-
-      - name: Clean up Release Keystore
-        if: ${{ always() && inputs.build_release_apk }}
-        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
+          if-no-files-found: error
