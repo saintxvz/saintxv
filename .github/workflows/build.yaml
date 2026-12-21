@@ -12,12 +12,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip SignalScope.zip
+      - name: Unzip project
         run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "Harus ada tepat 1 file .zip di root, ketemu ${#zips[@]}"
+            exit 1
+          fi
           rm -rf extracted
           mkdir -p extracted
-          unzip -oq SignalScope.zip -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -maxdepth 3 -name 'settings.gradle.kts' | head -n 1)")
+          unzip -oq "${zips[0]}" -d extracted
+          PROJECT_DIR=$(dirname "$(find extracted -maxdepth 3 -name 'settings.gradle*' | head -n 1)")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project root: $PROJECT_DIR"
 
