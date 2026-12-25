@@ -1,4 +1,4 @@
-name: Build & Test Coffer
+name: Build & Test
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Test & Build Coffer
+    name: Test & Build 
     runs-on: ubuntu-latest
 
     steps:
@@ -76,7 +76,7 @@ jobs:
         if: ${{ always() && inputs.run_unit_tests }}
         uses: actions/upload-artifact@v4
         with:
-          name: coffer-debug-unit-test-report
+          name: app-debug-unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
           retention-days: 7
@@ -108,7 +108,7 @@ jobs:
         if: ${{ inputs.build_release_apk }}
         uses: actions/upload-artifact@v4
         with:
-          name: coffer-apk
+          name: release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 1
