@@ -1,0 +1,11 @@
+name: Clear Actions Caches
+on: workflow_dispatch
+permissions:
+  actions: write
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete --all -R "${{ github.repository }}"
